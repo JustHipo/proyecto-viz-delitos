@@ -7,7 +7,7 @@ tiene ~6.000 casos al mes y Armas ~150), el modelo predice un indice relativo:
     indice = casos del mes / promedio de los 12 meses anteriores de esa familia
 
 1.0 = mes tipico del ultimo año. La prediccion en casos se recupera
-multiplicando por ese promedio, y las metricas (MAE, RMSE, R2) se calculan en
+multiplicando por ese promedio, y las metricas (MAE, RMSE, MAPE, R2) se calculan en
 casos. Todas las entradas usan solo meses anteriores, para evitar fuga.
 
 Particion temporal: entrenamiento 2020-01 a 2024-12, prueba 2025-01 a 2026-06.
@@ -18,8 +18,9 @@ import numpy as np
 import pandas as pd
 from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import RandomForestRegressor
-from sklearn.linear_model import Ridge
-from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+from sklearn.linear_model import LinearRegression, Ridge
+from sklearn.metrics import (mean_absolute_error, mean_absolute_percentage_error,
+                             mean_squared_error, r2_score)
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
@@ -105,7 +106,58 @@ def a_casos(pipe, datos):
 def metricas(y, yhat):
     return {"MAE": mean_absolute_error(y, yhat),
             "RMSE": np.sqrt(mean_squared_error(y, yhat)),
+            "MAPE": mean_absolute_percentage_error(y, yhat) * 100,
             "R2": r2_score(y, yhat)}
+
+
+VARIABLE_REFERENCIA = "rel_mes_anterior"
+
+
+def referencia_media(train, datos):
+    """Prediccion constante igual a la media de y (el indice) en entrenamiento, llevada a casos."""
+    return np.full(len(datos), train[OBJETIVO].mean()) * datos["base_12m"].values
+
+
+def referencia_media_casos(train, datos):
+    """Media de los casos en entrenamiento: un solo numero para las 8 familias."""
+    return np.full(len(datos), train["casos"].mean())
+
+
+def referencia_una_variable(train, datos, variable=VARIABLE_REFERENCIA):
+    """Regresion lineal con una sola caracteristica, ajustada en entrenamiento, llevada a casos."""
+    lr = LinearRegression().fit(train[[variable]], train[OBJETIVO])
+    return lr.predict(datos[[variable]]) * datos["base_12m"].values
+
+
+def fila_prediccion(familia, fecha, casos_mes_anterior, casos_mismo_mes_anio_ant, base_12m):
+    """Arma una fila con las mismas entradas que construir_features, a partir de valores escritos a mano."""
+    fecha = pd.Timestamp(fecha)
+    mes = fecha.month
+    return pd.DataFrame([{
+        "Familia": familia,
+        "fecha": fecha,
+        "mes": mes,
+        "base_12m": base_12m,
+        "rel_mes_anterior": casos_mes_anterior / base_12m,
+        "rel_mismo_mes_anio_ant": casos_mismo_mes_anio_ant / base_12m,
+        "tendencia": (fecha.year - 2019) * 12 + mes - 1,
+        "mes_sin": np.sin(2 * np.pi * mes / 12),
+        "mes_cos": np.cos(2 * np.pi * mes / 12),
+        "pandemia": int(PANDEMIA[0] <= fecha <= PANDEMIA[1]),
+    }])
+
+
+def entradas_historicas(fam, familia, fecha):
+    """Casos del mes anterior, del mismo mes del año anterior y promedio de los 12 meses previos, si existen."""
+    fecha = pd.Timestamp(fecha)
+    s = fam[fam["Familia"] == familia].set_index("fecha")["casos"].sort_index()
+    previos = s[(s.index < fecha) & (s.index >= fecha - pd.DateOffset(months=12))]
+    return {
+        "casos_mes_anterior": s.get(fecha - pd.DateOffset(months=1)),
+        "casos_mismo_mes_anio_ant": s.get(fecha - pd.DateOffset(months=12)),
+        "base_12m": previos.mean() if len(previos) == 12 else None,
+        "casos_reales": s.get(fecha),
+    }
 
 
 def agrupar_shap(sv, pipe, datos):
