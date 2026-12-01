@@ -32,7 +32,9 @@ Escrito el 2026-11-30 desde la sesión del Mac («Visualización · Delitos Pres
 | `hechos_familia` | 720 | `fecha` Fecha · `familia` Texto · `casos` Número entero · `promedio_12m_previos` Decimal · `casos_mes_anterior` Número entero · `indice_mes_anterior` Decimal · `indice_relativo` Decimal (vacíos en 2019: no hay 12 meses previos) |
 | `hechos_subtipo` | 1.800 | `fecha` Fecha · `familia` Texto · `subtipo` Texto · `casos` Número entero |
 
-Comprueba en Power Query que `indice_relativo` queda cerca de 1 (entre 0,5 y 1,7). Si ves miles, la configuración regional quedó mal.
+Comprueba en Power Query que `indice_relativo` queda cerca de 1 (casi todo entre 0,5 y 1,7; hay seis meses fuera, de 0,39 en Incivilidades abr-2020 a 3,40 en Armas may-2024, y son reales). Si ves miles, la configuración regional quedó mal.
+
+Otros delitos o faltas, Violencia intrafamiliar y Drogas no tienen subtipos en el CEAD: en la página 2 su gráfico de subtipos queda vacío.
 
 ## Modelo (vista de modelo)
 Relaciones de varios a uno, dirección de filtro única:
