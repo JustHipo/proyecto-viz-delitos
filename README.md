@@ -2,7 +2,7 @@
 
 Proyecto del curso **EIN092B Visualización** (USM, 2026-2). Producto de datos incremental que transforma las estadísticas de Casos Policiales del CEAD en una narrativa visual sobre qué tipos de delito predominan en la Región de Valparaíso y cómo varían mes a mes y año a año.
 
-**Stack:** Python, pandas, Plotly y Streamlit. **Datos:** CEAD, 2.520 registros mensuales, 8 familias y 20 subtipos de delito, 2019 a 2026.
+**Stack:** Python, pandas, Plotly, scikit-learn, Streamlit y Power BI. **Datos:** CEAD, 2.520 registros mensuales, 8 familias y 20 subtipos de delito, 2019 a 2026.
 
 ![Análisis de la pregunta: evolución mensual por familia de delito](figures/app/analisis.png)
 
@@ -55,13 +55,20 @@ proyecto-viz-delitos/
 ├── src/
 │   ├── data_prep.py  limpieza y transformación del export CEAD
 │   ├── viz.py        funciones de gráficos reutilizables (notebook + app)
-│   └── modeling.py   features, partición temporal y métricas (Avance 3)
+│   ├── modeling.py   features, partición temporal, métricas y referencias
+│   ├── entrenar.py   entrena el modelo final y lo compara con las referencias
+│   └── exportar_powerbi.py  tablas del reporte de Power BI y números de control
+├── models/           modelo final (joblib), métricas y predicciones en prueba
+├── powerbi/          reporte .pbix, sus tablas (datos/) y el traspaso
 ├── app/
 │   ├── app.py                 punto de entrada y menú de navegación
+│   ├── comun.py               carga del modelo y de los resultados
 │   └── pages/
-│       ├── 1_Contexto.py      Página 1: Contexto y Datos
-│       ├── 2_EDA.py           Página 2: Análisis Exploratorio
-│       └── 3_Analisis.py      Página 3: Análisis de la Pregunta
+│       ├── 4_Modelo.py        Modelo y métricas
+│       ├── 5_Prediccion.py    Predicción en vivo
+│       ├── 1_Contexto.py      Contexto y datos
+│       ├── 2_EDA.py           Análisis exploratorio
+│       └── 3_Analisis.py      Análisis de la pregunta
 ├── figures/          gráficos exportados
 ├── .streamlit/       tema de la app (color de los controles)
 ├── requirements.txt
@@ -96,10 +103,33 @@ En https://data.cead.spd.gob.cl, sección Casos Policiales: filtrar **Región de
 3. Ejecutar `python src/data_prep.py` para generar los datasets limpios en `data/processed/` (mensual y anual).
 4. EDA: abrir `notebooks/02_eda.ipynb`.
 5. Modelos: abrir `notebooks/03_modelos.ipynb` (genera las figuras `figures/a3_*.png`).
-6. Aplicación: `streamlit run app/app.py`.
+6. Modelo final: `python src/entrenar.py` (guarda `models/` e imprime la tabla de métricas).
+7. Tablas de Power BI: `python src/exportar_powerbi.py` (escribe `powerbi/datos/` y `powerbi/numeros_de_control.md`).
+8. Aplicación: `streamlit run app/app.py` desde la raíz del repo.
+
+## Modelo final
+Regresión de los casos policiales de un mes por familia. El Random Forest predice el índice relativo (casos del mes dividido por el promedio de los 12 meses anteriores) y la predicción se lleva a casos. Entrenamiento: enero 2020 a diciembre 2024 (480 meses-familia). Prueba: enero 2025 a junio 2026 (144 meses-familia), las mismas observaciones para todas las filas.
+
+| Modelo | MAE (casos/mes) | RMSE | MAPE | R² |
+|---|---|---|---|---|
+| Random Forest (final) | 145,5 | 253,7 | 9,8 % | 0,988 |
+| Regresión lineal con una variable (mes anterior) | 154,6 | 251,4 | 10,1 % | 0,988 |
+| Ridge | 170,1 | 276,5 | 11,0 % | 0,985 |
+| Media de y en entrenamiento | 178,0 | 294,6 | 11,1 % | 0,983 |
+| Mismo mes del año anterior | 227,7 | 502,3 | 12,0 % | 0,952 |
+| Media de casos en entrenamiento | 1.709,4 | 2.315,8 | 266,1 % | -0,02 |
+
+El modelo reduce el MAE en 18 % frente a la media de y y en 6 % frente a la regresión que usa solo el mes anterior: la mayor parte de lo predecible es la inercia de cada familia, y la estacionalidad y la familia agregan el resto. El error es mayor en las familias chicas (Armas 23 % de su promedio mensual) y en meses fuera del patrón histórico.
+
+## Reporte de Power BI
+`powerbi/delitos_valparaiso.pbix`, cinco páginas: motivación y pregunta, composición por familia y subtipo, estacionalidad, tendencia mensual, y hallazgos y conclusiones. Modelo en estrella con `dim_calendario`, `dim_familia`, `hechos_familia` y `hechos_subtipo` (`powerbi/datos/`). El diseño y las medidas DAX están en `powerbi/TRASPASO.md`.
 
 ## Aplicación (Streamlit)
-Tres páginas con propósito analítico diferenciado:
+Dos páginas para el modelo:
+- **Modelo y métricas**: conjunto de evaluación, tabla de métricas contra las referencias, real y predicho por familia y error por familia.
+- **Predicción**: se elige familia y mes, se ajustan los casos del mes anterior, del mismo mes del año anterior y el promedio de 12 meses, y la app entrega los casos estimados con su rango.
+
+Y las tres páginas de los avances anteriores:
 1. **Contexto y Datos**: problema, pregunta, X/Y/T, tamaño y calidad del dataset.
 2. **Análisis Exploratorio**: composición, estacionalidad (heatmap), dispersión (boxplot) y estadísticas por familia (media, mediana, desviación, asimetría y meses atípicos por regla IQR), con filtros de año y familia.
 3. **Análisis de la Pregunta**: evolución mensual, tendencia interanual, índice estacional, variación, tipos de delito (subtipos) de la familia elegida y correlación entre familias, con selección de familia.
@@ -110,3 +140,4 @@ Visualizaciones interactivas hechas con Plotly (barras, líneas, heatmap, boxplo
 - **Avance 1**: formulación del problema, pregunta, datos y repositorio.
 - **Avance 2**: EDA (`notebooks/02_eda.ipynb`) y aplicación interactiva en Streamlit (`app/`).
 - **Avance 3**: predicción de casos mensuales por familia con regresión Ridge y Random Forest, partición temporal (entrenamiento 2020-2024, prueba ene-2025 a jun-2026), métricas MAE, RMSE y R², y explicabilidad con SHAP (`notebooks/03_modelos.ipynb`).
+- **Presentación final**: modelo final comparado con la media de y y con una regresión de una variable (MAE, RMSE, MAPE y R²), predicción en vivo en Streamlit y reporte de Power BI.
