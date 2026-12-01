@@ -51,8 +51,8 @@ tabla = met.assign(
     Mejora=met["mejora_MAE_del_modelo_%"].map(lambda v: "" if v != v else f"{c.miles(v, 1)} %"),
 )[["modelo", "MAE", "RMSE", "MAPE", "R2", "Mejora"]]
 tabla.columns = ["Modelo", "MAE (casos/mes)", "RMSE (casos/mes)", "MAPE", "R²",
-                 "Cuánto menos MAE tiene el modelo final"]
-st.dataframe(tabla, hide_index=True, use_container_width=True)
+                 "Mejora del modelo final en MAE"]
+st.dataframe(tabla, hide_index=True, width="stretch")
 st.markdown(
     "- **Media de y en entrenamiento:** predice siempre el índice promedio de 2020-2024 (1,02), "
     "que en casos es casi repetir el promedio de los últimos 12 meses de cada familia. El modelo baja su error en "
@@ -83,8 +83,8 @@ fig.add_scatter(x=eje, y=d.pred_una_variable, name="Una variable (mes anterior)"
                 mode="lines", line=dict(color=viz.GREY))
 fig.update_layout(title=f"{fam_sel}: casos reales y predichos en prueba",
                   xaxis_title="Mes", yaxis_title="Casos policiales", legend_title="",
-                  margin=dict(l=10, r=10, t=60, b=10))
-st.plotly_chart(fig, use_container_width=True)
+                  margin=dict(l=10, r=10, t=60, b=10), separators=",.", yaxis_separatethousands=True)
+st.plotly_chart(fig, width="stretch")
 e = err.loc[fam_sel]
 st.markdown(
     f"En {fam_sel} el modelo se equivoca en promedio {c.miles(e.MAE)} casos por mes, "
@@ -98,7 +98,7 @@ t = err.assign(
     pct=err["MAE_%"].map(lambda v: f"{c.miles(v, 1)} %"),
 )[["casos_promedio", "MAE", "pct"]]
 t.columns = ["Casos promedio por mes (prueba)", "MAE (casos/mes)", "MAE como % del promedio"]
-st.dataframe(t, use_container_width=True)
+st.dataframe(t, width="stretch")
 st.markdown(
     f"El sesgo medio (real menos predicho) es {c.miles(pred.sesgo_rf.mean(), 1)} casos por mes: "
     "el modelo tiende a predecir algo de más. Las familias chicas (Armas y Drogas) tienen el mayor "

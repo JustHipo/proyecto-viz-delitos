@@ -34,14 +34,14 @@ sel_serie = c2.multiselect("Familias en la serie temporal", opciones,
                            default=opciones[:4])
 
 st.subheader("Evolución mensual")
-st.plotly_chart(viz.fig_serie_mensual(fam, sel_serie or opciones), use_container_width=True)
+st.plotly_chart(viz.fig_serie_mensual(fam, sel_serie or opciones), width="stretch")
 st.markdown(
     "La serie mensual muestra la tendencia y la estacionalidad juntas. Casi todas las "
     "familias caen en 2020 y 2021, durante la pandemia, y después se recuperan."
 )
 
 st.subheader("Tendencia interanual")
-st.plotly_chart(viz.fig_tendencia(fam), use_container_width=True)
+st.plotly_chart(viz.fig_tendencia(fam), width="stretch")
 st.markdown(
     "*Otros delitos o faltas* sube de 61.058 casos en 2023 a 92.360 en 2025. Las "
     "incivilidades bajan de 60.847 en 2019 a 30.473 en 2023."
@@ -49,8 +49,8 @@ st.markdown(
 
 st.subheader(f"Estacionalidad: {familia_sel}")
 a, b = st.columns(2)
-a.plotly_chart(viz.fig_indice_estacional(fam, familia_sel), use_container_width=True)
-b.plotly_chart(viz.fig_variacion(fam, familia_sel), use_container_width=True)
+a.plotly_chart(viz.fig_indice_estacional(fam, familia_sel), width="stretch")
+b.plotly_chart(viz.fig_variacion(fam, familia_sel), width="stretch")
 st.markdown(
     f"El índice muestra en qué meses {familia_sel} queda sobre o bajo su promedio. En "
     "propiedad no violentos, enero está un 14% sobre el promedio y junio un 8% bajo él. "
@@ -63,7 +63,7 @@ sub = viz.subtipos(df)
 if sub[sub.Familia == familia_sel].empty:
     st.markdown(f"El CEAD no desglosa {familia_sel} en subtipos.")
 else:
-    st.plotly_chart(viz.fig_subtipos(sub, familia_sel, 2025), use_container_width=True)
+    st.plotly_chart(viz.fig_subtipos(sub, familia_sel, 2025), width="stretch")
     st.markdown(
         "Entre todas las familias, los tipos más frecuentes en 2025 son amenazas (17.602), "
         "hurtos (13.999) y daños (13.230). *Otros delitos o faltas*, la familia más grande, "
@@ -71,7 +71,7 @@ else:
     )
 
 st.subheader("Relación entre familias")
-st.plotly_chart(viz.fig_correlacion(fam), use_container_width=True)
+st.plotly_chart(viz.fig_correlacion(fam), width="stretch")
 st.markdown(
     "Robos violentos y propiedad no violentos suben y bajan juntos mes a mes (r = 0,92). "
     "Vida e integridad se mueve con ambas y con violencia intrafamiliar (r cercano a 0,6), "

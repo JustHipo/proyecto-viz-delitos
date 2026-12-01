@@ -124,10 +124,20 @@ El modelo reduce el MAE en 18 % frente a la media de y y en 6 % frente a la regr
 ## Reporte de Power BI
 `powerbi/delitos_valparaiso.pbix`, cinco páginas: motivación y pregunta, composición por familia y subtipo, estacionalidad, tendencia mensual, y hallazgos y conclusiones. Modelo en estrella con `dim_calendario`, `dim_familia`, `hechos_familia` y `hechos_subtipo` (`powerbi/datos/`). El diseño y las medidas DAX están en `powerbi/TRASPASO.md`.
 
+| Motivación y pregunta | Estacionalidad |
+|---|---|
+| ![Página 1 del reporte](figures/powerbi/1_motivacion.png) | ![Página 3 del reporte](figures/powerbi/3_estacionalidad.png) |
+| **Composición** | **Hallazgos y conclusiones** |
+| ![Página 2 del reporte](figures/powerbi/2_composicion.png) | ![Página 5 del reporte](figures/powerbi/5_conclusiones.png) |
+
 ## Aplicación (Streamlit)
 Dos páginas para el modelo:
 - **Modelo y métricas**: conjunto de evaluación, tabla de métricas contra las referencias, real y predicho por familia y error por familia.
 - **Predicción**: se elige familia y mes, se ajustan los casos del mes anterior, del mismo mes del año anterior y el promedio de 12 meses, y la app entrega los casos estimados con su rango.
+
+| Modelo y métricas | Predicción |
+|---|---|
+| ![Página del modelo](figures/app/modelo.png) | ![Página de predicción](figures/app/prediccion.png) |
 
 Y las tres páginas de los avances anteriores:
 1. **Contexto y Datos**: problema, pregunta, X/Y/T, tamaño y calidad del dataset.

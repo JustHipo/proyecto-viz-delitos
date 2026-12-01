@@ -65,7 +65,9 @@ if listo or f"res-{clave}" in st.session_state:
         f"El modelo espera **{c.miles(casos)} casos policiales** de {familia.lower()} en la Región de "
         f"Valparaíso en {c.mes_texto(fecha)}, {c.miles(abs(indice - 1) * 100, 1)} % {sentido} el promedio "
         f"de los últimos 12 meses. Con el error medio de esta familia en prueba ({c.miles(mae)} casos), "
-        f"lo razonable es esperar entre {c.miles(casos - mae)} y {c.miles(casos + mae)}."
+        f"lo razonable es esperar entre {c.miles(casos - mae)} y {c.miles(casos + mae)}. "
+        f"Con esa cifra, el municipio puede anticipar la carga del mes y ajustar con tiempo la prevención "
+        f"y los turnos de patrullaje{' frente a un mes más alto que lo habitual' if indice > 1.03 else ''}."
     )
 
     s = fam[fam.Familia == familia].set_index("fecha")["casos"].sort_index()
@@ -85,8 +87,8 @@ if listo or f"res-{clave}" in st.session_state:
                         marker=dict(color="#1E2A32", size=10))
     fig.update_layout(title=f"{familia}: últimos 13 meses y predicción para {c.mes_texto(fecha)}",
                       xaxis_title="Mes", yaxis_title="Casos policiales", legend_title="",
-                      margin=dict(l=10, r=10, t=60, b=10))
-    st.plotly_chart(fig, use_container_width=True)
+                      margin=dict(l=10, r=10, t=60, b=10), separators=",.", yaxis_separatethousands=True)
+    st.plotly_chart(fig, width="stretch")
 
     st.caption(
         "El modelo sigue la inercia del mes anterior y la estacionalidad. No anticipa saltos fuera del "

@@ -57,4 +57,4 @@ st.markdown(
 )
 
 st.subheader("Indicadores descriptivos")
-st.plotly_chart(viz.fig_totales_anuales(fam), use_container_width=True)
+st.plotly_chart(viz.fig_totales_anuales(fam), width="stretch")

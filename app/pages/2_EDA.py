@@ -42,7 +42,7 @@ periodo = (str(anios_comp[0]) if len(anios_comp) == 1
            else f"entre {anios_comp[0]} y {anios_comp[-1]}")
 
 st.subheader("Composición del delito")
-st.plotly_chart(viz.fig_composicion(f, anios_comp), use_container_width=True)
+st.plotly_chart(viz.fig_composicion(f, anios_comp), width="stretch")
 st.markdown(
     f"En {periodo} la carga se concentra en pocas familias: *Otros delitos o faltas*, "
     "*Propiedad no violentos* e *Incivilidades*. Las familias violentas pesan mucho menos "
@@ -50,7 +50,7 @@ st.markdown(
 )
 
 st.subheader("Estacionalidad por familia")
-st.plotly_chart(viz.fig_heatmap(f, anios), use_container_width=True)
+st.plotly_chart(viz.fig_heatmap(f, anios), width="stretch")
 st.markdown(
     "Cada fila está normalizada al promedio de su familia (100 es un mes típico), así que "
     "familias grandes y chicas se comparan en la misma escala. En terracota están los meses "
@@ -60,14 +60,14 @@ st.markdown(
 )
 
 st.subheader("Dispersión por familia")
-st.plotly_chart(viz.fig_boxplot(f), use_container_width=True)
+st.plotly_chart(viz.fig_boxplot(f), width="stretch")
 
 st.markdown("**Estadísticas de los casos mensuales por familia**")
 st.dataframe(
     viz.tabla_univariada(f).style.format(
         {"Media": "{:,.0f}", "Mediana": "{:,.0f}", "Desv. estándar": "{:,.0f}",
          "Asimetría": "{:.2f}"}, thousands=".", decimal=","),
-    use_container_width=True,
+    width="stretch",
 )
 por_anio = viz.outliers_por_anio(f)
 detalle = ", ".join(f"{a}: {n}" for a, n in por_anio.items())
